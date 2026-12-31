@@ -1,0 +1,29 @@
+# personal data: never commit
+/samples/
+/data/
+/backups/
+*.db
+*.db-*
+*.pdf
+*.csv
+.env*
+
+# hold real figures from my statements
+/expense-tracker-prompt.md
+/src/parsers/report.ts
+/src/parsers/report.test.ts
+/tests/samples/
+/tests/api/samples*.test.ts
+/tests/browser/samples.test.ts
+
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+.runtime/
+test-results/
+playwright-report/
+coverage/
+*.log
+.claude/settings.local.json

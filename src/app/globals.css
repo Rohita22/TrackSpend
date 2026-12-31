@@ -1,0 +1,209 @@
+@import "@fontsource-variable/figtree";
+@import "tailwindcss";
+
+/* Design tokens. The rules for using them are in design/system.md.
+   Each colour is light-dark(light, dark). The page follows the system setting until data-theme is set on <html>. */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+:root {
+  --bg: light-dark(#fcfdfd, #15191a);
+  --surface: light-dark(#ffffff, #1b2021);
+  --raised: light-dark(#ffffff, #22292a);
+  --sunken: light-dark(#f0f4f4, #242a2b);
+  --rail: light-dark(#f5f8f8, #191e1f);
+  --ink: light-dark(#1f2526, #e4e9e9);
+  --muted: light-dark(#5a6568, #9ba7a9);
+  --hairline: light-dark(#e6ebeb, #293031);
+  --line: light-dark(#dde4e4, #394345);
+  --field: light-dark(#b4bfc1, #566163);
+  --control: light-dark(#829094, #7b888b);
+  --accent: light-dark(#23727c, #5fb0b9);
+  --accent-ink: light-dark(#1f6871, #7cc0c8);
+  --on-accent: light-dark(#ffffff, #15191a);
+  --selected: light-dark(#e1eeef, #223538);
+  --hover: light-dark(#f2f6f6, #212728);
+  --hover-raised: light-dark(#f2f6f6, #2d3637);
+  --tip: light-dark(#1f2526, #e4e9e9);
+  --tip-ink: light-dark(#ffffff, #15191a);
+  --warn: light-dark(#8f4a1c, #dfa67c);
+  --ok: light-dark(#2c6a4a, #8cc5a3);
+  --paper: light-dark(#fcfaf3, #26261f);
+  --paper-line: light-dark(#e3dcc8, #46443a);
+  --scrim: light-dark(rgb(24 30 32 / 0.36), rgb(0 0 0 / 0.55));
+
+  /* Money, banks and charts */
+  --money-out: light-dark(#b0735c, #c98f78);
+  --money-in: light-dark(#23727c, #5fb0b9);
+  --money-invested: light-dark(#6a6b9e, #a3a4d3);
+  --bank-ocbc: light-dark(#85504a, #cf9b94);
+  --bank-dbs: light-dark(#426388, #93b1d4);
+  --bank-tiger: light-dark(#75592a, #c9aa74);
+  --ghost: light-dark(#cfd7d8, #3f494b);
+  --axis: light-dark(#b4bfc1, #566163);
+  --kept: light-dark(#a9b8bb, #5c6b6e);
+  --unreviewed: light-dark(#7b8689, #8a9698);
+  --heat-0: light-dark(#f3f6f6, #20272a);
+  --heat-1: light-dark(#e9f1f2, #213033);
+  --heat-2: light-dark(#d3e4e6, #264146);
+  --heat-3: light-dark(#b2d0d4, #2d555c);
+  --heat-4: light-dark(#85b4ba, #386a73);
+  /* Tickers and payment types, in this order */
+  --series-1: light-dark(#23727c, #5fb0b9);
+  --series-2: light-dark(#b0735c, #c98f78);
+  --series-3: light-dark(#394983, #7f84b9);
+  --series-4: light-dark(#4b4003, #956e3a);
+  --series-5: light-dark(#60244a, #efc0df);
+  --series-6: light-dark(#61691c, #c3c787);
+  --series-7: light-dark(#4f9cc4, #3f7e7d);
+
+  /* Category slots. 1 to 18 are seeded by the database, 19 to 26 are for new categories. */
+  --cat-1: light-dark(#b57750, #d19570); /* Food & Drinks */
+  --cat-2: light-dark(#5f7f47, #a4c58a); /* Groceries */
+  --cat-3: light-dark(#6a80bd, #7e9ad2); /* Transport */
+  --cat-4: light-dark(#9e627d, #eaa9bb); /* Shopping */
+  --cat-5: light-dark(#58294f, #b984b1); /* Personal Care */
+  --cat-6: light-dark(#666099, #9484bb); /* Entertainment */
+  --cat-7: light-dark(#3d8b92, #8ad6e4); /* Subscriptions & Phone */
+  --cat-8: light-dark(#602d03, #e8c58d); /* Driving Lessons */
+  --cat-9: light-dark(#87473f, #bb7a6b); /* Gifts */
+  --cat-10: light-dark(#836727, #a38d4c); /* Family & Friends */
+  --cat-11: light-dark(#555207, #c8e2b8); /* Cash */
+  --cat-12: light-dark(#2d3b6e, #abb3f1); /* Investment */
+  --cat-13: light-dark(#515b65, #8a8e92); /* Fees */
+  --cat-14: light-dark(#857b70, #a7a6a1); /* Miscellaneous (out) */
+  --cat-15: light-dark(#277a61, #73a89b); /* Salary */
+  --cat-16: light-dark(#59457b, #d4a0cf); /* Family */
+  --cat-17: light-dark(#4480a8, #98c4ea); /* Interest & Cashback */
+  --cat-18: light-dark(#6d6b60, #d3c4c2); /* Miscellaneous (in) */
+  --cat-19: light-dark(#823149, #d08b89);
+  --cat-20: light-dark(#2f472e, #a9d7a6);
+  --cat-21: light-dark(#2c5456, #84c2ab);
+  --cat-22: light-dark(#4e5198, #b49ab9);
+  --cat-23: light-dark(#6a5f06, #c2ae70);
+  --cat-24: light-dark(#0e4a65, #bcd0ff);
+  --cat-25: light-dark(#855c45, #c6a78e);
+  --cat-26: light-dark(#395f83, #9ca1da);
+
+  /* How much of a colour goes into the pale square behind its icon */
+  --tint: 13%;
+}
+@media (prefers-color-scheme: dark) { :root { --tint: 17%; } }
+:root[data-theme="light"] { --tint: 13%; }
+:root[data-theme="dark"] { --tint: 17%; }
+
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) { @slot; }
+  }
+}
+
+/* Only these colours, sizes and corners exist as utilities; the Tailwind defaults are switched off. */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-canvas: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-rail: var(--rail);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-hairline: var(--hairline);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-selected: var(--selected);
+  --color-hover: var(--hover);
+  --color-hover-raised: var(--hover-raised);
+  --color-tip: var(--tip);
+  --color-tip-ink: var(--tip-ink);
+  --color-warn: var(--warn);
+  --color-ok: var(--ok);
+  --color-paper: var(--paper);
+  --color-paper-line: var(--paper-line);
+  --color-money-out: var(--money-out);
+  --color-money-in: var(--money-in);
+  --color-money-invested: var(--money-invested);
+  --color-unreviewed: var(--unreviewed);
+  --color-ghost: var(--ghost);
+
+  --font-*: initial;
+  --font-sans: "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: Menlo, Consolas, "Courier New", monospace;
+
+  --text-*: initial;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.35;
+  --text-small: 0.84375rem;
+  --text-small--line-height: 1.45;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.45;
+  --text-dialog: 1.3125rem;
+  --text-dialog--line-height: 1.25;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.2;
+  --text-stat: 1.4375rem;
+  --text-stat--line-height: 1.4;
+  --text-figure: 2.0625rem;
+  --text-figure--line-height: 1.3;
+
+  --tracking-tight: -0.012em;
+  --tracking-figure: -0.022em;
+
+  --radius-*: initial;
+  --radius-xs: 4px;
+  --radius-sm: 7px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-full: 999px;
+
+  --shadow-*: initial;
+  --shadow-pop: 0 8px 28px light-dark(rgb(20 32 36 / 0.13), rgb(0 0 0 / 0.5)), 0 1px 3px light-dark(rgb(20 32 36 / 0.07), rgb(0 0 0 / 0.3));
+  --shadow-dialog: 0 18px 60px light-dark(rgb(20 32 36 / 0.18), rgb(0 0 0 / 0.55));
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --animate-pop: pop 0.12s ease-out;
+  --animate-dialog: dialog-in 0.18s ease-out;
+  --animate-panel: panel-in 0.2s ease-out;
+  --animate-card-next: card-next 0.26s cubic-bezier(0.2, 0.8, 0.3, 1);
+  --animate-card-back: card-back 0.26s cubic-bezier(0.2, 0.8, 0.3, 1);
+  --animate-pulse: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pop { from { opacity: 0; translate: 0 var(--pop-from, -4px); } }
+@keyframes dialog-in { from { opacity: 0; translate: 0 8px; } }
+@keyframes panel-in { from { opacity: 0; translate: 24px 0; } }
+@keyframes card-next { from { opacity: 0; translate: 40px 0; } }
+@keyframes card-back { from { opacity: 0; translate: -40px 0; } }
+@keyframes pulse { 50% { opacity: 0.5; } }
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+  html:has(dialog[open]) { overflow: hidden; }
+  body {
+    @apply font-sans text-body;
+    background: var(--bg);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums lining-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-weight: 600; text-wrap: balance; }
+  b, strong { font-weight: 600; }
+  button:not(:disabled), [role="button"], summary, label:has(input:enabled) { cursor: pointer; }
+  ::placeholder { color: var(--muted); opacity: 1; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  dialog { color: inherit; }
+  dialog::backdrop { background: var(--scrim); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
