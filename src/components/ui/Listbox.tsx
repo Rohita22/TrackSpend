@@ -1,5 +1,5 @@
 "use client";
-import { useLayoutEffect, type ReactNode, type Ref, type RefObject } from "react";
+import { useLayoutEffect, useRef, type ReactNode, type Ref, type RefObject } from "react";
 import { cx } from "./cx";
 import { Icon } from "./Icon";
 import { popupPanel } from "./usePopup";
@@ -19,7 +19,11 @@ interface ListboxProps {
 
 /** The open list of Dropdown and Combobox. Focus stays on the control, which points here with aria-activedescendant. */
 export function Listbox({ id, label, panel, items, active, selected, onHover, onPick }: ListboxProps) {
+  // Only the keys bring a row into view. Under the pointer that would work against the wheel.
+  const pointed = useRef(-1);
   useLayoutEffect(() => {
+    if (pointed.current === active) return;
+    pointed.current = -1;
     const p = panel.current, row = active < 0 ? null : p?.querySelector<HTMLElement>(`[data-index="${active}"]`);
     if (!p || !row) return;
     if (row.offsetTop < p.scrollTop + 5) p.scrollTop = row.offsetTop - 5;
@@ -30,7 +34,7 @@ export function Listbox({ id, label, panel, items, active, selected, onHover, on
       onPointerDown={(e) => e.preventDefault()}>
       {items.map((item, i) => (
         <div key={i} id={`${id}-${i}`} data-index={i} role="option" aria-selected={i === selected} aria-disabled={item.disabled || undefined}
-          onPointerMove={() => { if (i !== active) onHover(i); }}
+          onPointerMove={() => { if (i !== active) { pointed.current = i; onHover(i); } }}
           onClick={(e) => { e.stopPropagation(); if (!item.disabled) onPick(i); }}
           className={cx("flex min-h-10 cursor-pointer items-center gap-2.5 rounded-sm px-2.5 py-1 whitespace-nowrap md:min-h-9",
             i === active && "bg-hover-raised", i === selected && "font-medium", item.add && "text-accent-ink", item.disabled && "cursor-default opacity-45")}>

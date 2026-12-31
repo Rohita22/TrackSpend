@@ -64,7 +64,9 @@ export function MonthBars({ data, series, label, percent, valueLabels }: {
           <Bar key={s.key} {...(paired ? pairedBar : bar)} dataKey={s.key} stackId={s.stack} background={{ fill: "transparent" }}
             shape={(props: unknown) => {
               const { x = 0, y = 0, width = 0, height = 0, index = 0, background } = props as ShapeProps;
-              const d = data[index]!;
+              // For a moment after a change to fewer months, Recharts still asks for the old ones.
+              const d = data[index];
+              if (!d) return <g />;
               const value = d.values[s.key] ?? 0;
               const h = Math.max(0, height);
               const r = Math.min(paired ? 2 : 3, h);

@@ -53,7 +53,7 @@ export const useTransferSuggestions = () => useLoad("transfers", api.transferSug
 export const useMerchants = (q = "") => useLoad(`merchants ${q}`, (s) => api.listMerchants(q, s));
 export const useSuggestions = (type: "people" | "tags" | "merchants", q: string | null) =>
   useLoad(q === null ? null : `suggest ${type} ${q}`, (s) => api.suggest(type, q!, s));
-export const usePaybackCandidates = (txId: number | null, q = "") =>
-  useLoad(txId === null ? null : `candidates ${txId} ${q}`, (s) => api.paybackCandidates(txId!, q, s));
+export const usePaybackCandidates = (txId: number, q: string, later: number, earlier: number) =>
+  useLoad(`candidates ${txId} ${later} ${earlier} ${q}`, (s) => api.paybackCandidates(txId, { q, later, earlier }, s));
 export const useInvestments = () => useLoad("investments", api.getInvestments);
 export const useBackups = () => useLoad("backups", api.listBackups);

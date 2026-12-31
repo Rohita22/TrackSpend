@@ -11,8 +11,8 @@ import { RepoError } from "@/db/repo/util";
 import { cleanMerchant } from "@/learning";
 import { readableDate } from "@/parsers/check";
 import { formatCents, type Cents } from "@/shared/money";
-import type { Direction, FileInput, Transaction, Treatment, TxFilter } from "@/shared/types";
-import { today } from "./dates";
+import type { Direction, FileInput, PaybackCandidates, Transaction, Treatment, TxFilter } from "@/shared/types";
+import { addDays, today } from "./dates";
 import { matchDeposits } from "./deposits";
 import {
   applyExtras, classify, fileByUser, fileRemaining, isSkipped, partnersOf, sendToReview, type ClassInput,
@@ -240,23 +240,23 @@ export function bulkEdit(db: Database, edit: BulkEdit): { updated: number } {
   })();
 }
 
+/** How many are offered at first on each side of the payback's date, the nearest ones. */
 const CANDIDATES = 30;
-
-/** Who a row is with: the person noted on it, and the merchant when that is a person. */
-const peopleOf = (tx: Transaction) =>
-  [tx.personName, tx.merchantKind === "person" ? tx.merchantName : null].flatMap((n) => (n ? [n.toLowerCase()] : []));
+/** However many that is, everything this many days after the payback is offered. */
+const DAYS_AFTER = 10;
 
 /**
- * Expenses this payback can be linked to: those not yet fully paid back, and those already linked to it, which
- * come first. Then those with the same person up to the payback's date, then the rest up to that date (both
- * newest first), then later ones (oldest first). Bank fees and cash machine withdrawals are only found by
- * searching. `availableCents` is what it could take, so its own link is not counted against it.
+ * Expenses this payback can be linked to, newest first: those not yet fully paid back, and those already linked
+ * to it. They run from after the payback's date to before it, because people also pay in advance. Without a
+ * search, only the nearest `later` and `earlier` ones, and whether there are more on each side. Bank fees and cash machine withdrawals are only found by searching.
+ * `availableCents` is what it could take, so its own link is not counted against it.
  */
-export function candidates(db: Database, paybackTxId: number, q = "") {
+export function candidates(
+  db: Database, paybackTxId: number, q = "", { later = CANDIDATES, earlier = CANDIDATES } = {},
+): PaybackCandidates {
   const currencies = new Map(listAccounts(db).map((a) => [a.id, a.currency]));
   const payback = getTransaction(db, paybackTxId);
   const currency = currencies.get(payback.accountId);
-  const who = new Set(peopleOf(payback));
   const fees = systemCategoryIds(db).fees;
   const find = q.trim().toLowerCase();
 
@@ -270,14 +270,19 @@ export function candidates(db: Database, paybackTxId: number, q = "") {
       const text = `${tx.merchantName} ${tx.rawText} ${tx.note ?? ""} ${tx.personName ?? ""}`.toLowerCase();
       const unrepayable = tx.paymentType === "Fee" || tx.paymentType === "ATM" || tx.categoryId === fees;
       if (availableCents <= 0 || !text.includes(find) || (unrepayable && !find && !linked)) return [];
-      const group = linked ? 0 : tx.date > payback.date ? 3 : peopleOf(tx).some((n) => who.has(n)) ? 1 : 2;
-      return [{ group, tx, availableCents }];
+      return [{ linked, tx, availableCents }];
     });
-  // The sort is stable, so each group stays newest first; the later ones are turned round.
-  const later = found.filter((c) => c.group === 3).reverse();
-  const ordered = [...found.filter((c) => c.group < 3).sort((a, b) => a.group - b.group), ...later];
-  const linked = ordered.filter((c) => c.group === 0).length;
-  return ordered.slice(0, Math.max(CANDIDATES, linked)).map(({ tx, availableCents }) => ({ tx, availableCents }));
+  const show = (rows: typeof found) => rows.map(({ tx, availableCents }) => ({ tx, availableCents }));
+  if (find) return { rows: show(found), moreLater: false, moreEarlier: false };
+  const after = found.filter((c) => c.tx.date > payback.date).length;
+  const soon = addDays(payback.date, DAYS_AFTER);
+  const beyond = found.filter((c) => c.tx.date > soon).length;
+  const from = Math.max(0, Math.min(after - later, beyond));
+  const to = after + earlier;
+  return {
+    rows: show(found.filter((c, i) => c.linked || (i >= from && i < to))),
+    moreLater: from > 0, moreEarlier: found.length > to,
+  };
 }
 
 const amount = (cents: Cents) => formatCents(cents).replaceAll(",", "");

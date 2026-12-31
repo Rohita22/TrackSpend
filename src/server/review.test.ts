@@ -244,9 +244,9 @@ describe("review", () => {
       { amountCents: 500, ...person("SAM LEE", "in") },
     ]) as [number, number, number];
     fileCard(db, first, { categoryId: null, treatment: "payback", paybackLinks: [{ expenseTxId: expense, amountCents: 3000 }] });
-    expect(candidates(db, first)).toMatchObject([{ tx: { id: expense }, availableCents: 3000 }]);
-    expect(candidates(db, second)).toEqual([]);
-    expect(candidates(db, first, "zzz")).toEqual([]);
+    expect(candidates(db, first).rows).toMatchObject([{ tx: { id: expense }, availableCents: 3000 }]);
+    expect(candidates(db, second).rows).toEqual([]);
+    expect(candidates(db, first, "zzz").rows).toEqual([]);
   });
 
   it("never auto-files a person, however often", () => {
@@ -307,7 +307,7 @@ describe("review", () => {
   it("restores a payback link that filing the expense as pass-through removed", () => {
     const db = getDb();
     const [expense, payback] = arrive(db, [{ amountCents: 3000, ...shop("NOODLE HOUSE") }, { amountCents: 1300, ...person("ALEX TAN", "in") }]) as [number, number];
-    expect(candidates(db, payback, "noodle")[0]).toMatchObject({ availableCents: 3000 });
+    expect(candidates(db, payback, "noodle").rows[0]).toMatchObject({ availableCents: 3000 });
     fileCard(db, payback, { categoryId: null, treatment: "payback", paybackLinks: [{ expenseTxId: expense, amountCents: 1300 }] });
     expect(row(db, expense).status).toBe("unreviewed");
     fileCard(db, expense, { categoryId: null, treatment: "pass_through" });

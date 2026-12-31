@@ -80,7 +80,7 @@ describe.skipIf(!API_ENABLED)("money rules", () => {
   it("a 13.00 payback on a 30.00 expense gives 17.00, in the month of the expense", async () => {
     const expense = await row("MEERKAT", "2025-10");
     await api.file(expense.id, { categoryId: food, treatment: "normal" });
-    const candidates = await api.call<{ tx: Transaction; availableCents: number }[]>(
+    const { rows: candidates } = await api.call<{ rows: { tx: Transaction; availableCents: number }[] }>(
       "GET", `/api/transactions/${(await row("PAYER ALPHA")).id}/payback-candidates?q=meerkat`);
     expect(candidates.find((c) => c.tx.id === expense.id)?.availableCents).toBe(3000);
     await api.file((await row("PAYER ALPHA")).id, {

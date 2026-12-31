@@ -2,7 +2,7 @@
 import type {
   Account, ApiError, BackupInfo, Category, CategoryKind, DashboardData, DepositRow, Direction, DividendRow, FileInput,
   FxRow, ImportPreview, ImportRecord, ImportSummary, InvestmentsData, InvestmentTable, IsoDate, MerchantKind,
-  MerchantRow, ParsedStatement, RebateRow, ReviewQueue, TradeRow, Transaction, TransferSuggestion, Treatment, TxFilter,
+  MerchantRow, ParsedStatement, PaybackCandidates, RebateRow, ReviewQueue, TradeRow, Transaction, TransferSuggestion, Treatment, TxFilter,
   UndoImpact, UploadResult,
 } from "@/shared/types";
 import type { Cents } from "@/shared/money";
@@ -184,9 +184,8 @@ export function createApi(
     bulkEdit: (edit: BulkEdit) => post<{ updated: number }>("/api/transactions/bulk", edit),
     /** A download link, not a request. */
     exportTransactionsUrl: (filter: TxFilter) => withQuery("/api/transactions/export", filterParams(filter)),
-    paybackCandidates: (txId: number, q?: string, signal?: AbortSignal) =>
-      get<{ tx: Transaction; availableCents: Cents }[]>(
-        withQuery(`/api/transactions/${txId}/payback-candidates`, { q }), signal),
+    paybackCandidates: (txId: number, query: { q?: string; later?: number; earlier?: number }, signal?: AbortSignal) =>
+      get<PaybackCandidates>(withQuery(`/api/transactions/${txId}/payback-candidates`, query), signal),
 
     transferSuggestions: (signal?: AbortSignal) => get<TransferSuggestion[]>("/api/transfers/suggestions", signal),
     decideTransfer: (outTxId: number, inTxId: number, action: "confirm" | "dismiss") =>

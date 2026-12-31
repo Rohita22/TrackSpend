@@ -1,6 +1,6 @@
 // Started by start.command and start.bat. Installs, builds and starts Trackspend, then opens the browser.
 // Uses only Node's own modules, because node_modules may not exist yet.
-import { spawn, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import net from "node:net";
@@ -47,8 +47,11 @@ function install() {
   fs.writeFileSync(installStamp, wanted);
 }
 
+const wantedBuild = () =>
+  `${read(installStamp)}-${hashOf(["src", "public", "next.config.ts", "postcss.config.mjs", "tsconfig.json", "package.json"])}`;
+
 function build() {
-  const wanted = `${read(installStamp)}-${hashOf(["src", "public", "next.config.ts", "postcss.config.mjs", "tsconfig.json", "package.json"])}`;
+  const wanted = wantedBuild();
   if (read(buildStamp) === wanted && fs.existsSync(path.join(root, ".next", "BUILD_ID"))) return;
   console.log("Preparing the app...");
   const result = spawnSync(process.execPath, [path.join(root, "scripts", "next.mjs"), "build"], { cwd: root, env, stdio: "inherit" });
@@ -72,6 +75,33 @@ async function isTrackspend(port) {
   }
 }
 
+/** The process that answers on a port, found through the system. Null when it cannot be told. */
+function processOn(port) {
+  try {
+    const out = windows
+      ? execFileSync("netstat", ["-ano", "-p", "TCP"], { encoding: "utf8" }).split(/\r?\n/)
+        .map((l) => l.trim().split(/\s+/)).find((c) => c[1] === `127.0.0.1:${port}` && c[4] !== "0" && c[2]?.endsWith(":0"))?.[4]
+      : execFileSync("lsof", ["-tnP", `-iTCP:${port}`, "-sTCP:LISTEN"], { encoding: "utf8" }).trim().split("\n")[0];
+    return Number(out) || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Stops an older copy of this app. What is saved is in the database already. */
+async function stopOld(port) {
+  const pid = processOn(port);
+  if (pid) {
+    try { process.kill(pid); } catch { /* it has just ended */ }
+    for (let i = 0; i < 40; i++) {
+      // Its own window removes the port file when it ends, so wait for that too.
+      if (!(await isTrackspend(port)) && !fs.existsSync(portFile)) return true;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+  return !(await isTrackspend(port));
+}
+
 function openBrowser(url) {
   if (process.env.TRACKSPEND_NO_BROWSER) return;
   const [command, args] = windows
@@ -84,10 +114,14 @@ fs.mkdirSync(runtime, { recursive: true });
 const portFile = path.join(runtime, "port");
 const lastPort = Number(read(portFile));
 if (lastPort && (await isTrackspend(lastPort))) {
-  const url = `http://127.0.0.1:${lastPort}`;
-  console.log(`Trackspend is already running at ${url}`);
-  openBrowser(url);
-  process.exit(0);
+  if (read(buildStamp) === wantedBuild()) {
+    const url = `http://127.0.0.1:${lastPort}`;
+    console.log(`Trackspend is already running at ${url}`);
+    openBrowser(url);
+    process.exit(0);
+  }
+  console.log("There is a newer version. Stopping the old one...");
+  if (!(await stopOld(lastPort))) fail("The old version is still running. Close its window, then start again.");
 }
 
 install();

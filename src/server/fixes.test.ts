@@ -131,7 +131,7 @@ describe("payback candidates", () => {
     const [small] = arrive(db, [{ ...person("KIM LEE", "in"), amountCents: 1300 }]) as [number];
     for (const id of [full, open]) editTransaction(db, id, file(cat(db, "Gifts")));
     editTransaction(db, small, { treatment: "payback", paybackLinks: [{ expenseTxId: full, amountCents: 1300 }] });
-    expect(candidates(db, big).map((c) => [c.tx.id, c.availableCents])).toEqual([[open, 3000]]);
+    expect(candidates(db, big).rows.map((c) => [c.tx.id, c.availableCents])).toEqual([[open, 3000]]);
   });
 });
 
@@ -155,32 +155,38 @@ describe("payback candidates order", () => {
     editTransaction(db, withAlex, { personName: "Alex Tan" });
     return { db, spent, withAlex, sentAlex, after, later, payback };
   }
-  const ids = (db: Database, payback: number, q?: string) => candidates(db, payback, q).map((c) => c.tx.id);
+  const ids = (db: Database, payback: number, q?: string) => candidates(db, payback, q).rows.map((c) => c.tx.id);
 
-  it("puts linked first, then the same person, then by date, and cuts to 30 after that", () => {
-    const { db, spent, withAlex, sentAlex, after, payback } = year();
+  it("runs newest first, from after the payback to before it, unreviewed ones included", () => {
+    const { db, spent, withAlex, sentAlex, after, later, payback } = year();
     const list = ids(db, payback);
-    expect(list).toHaveLength(30);
-    expect(list.slice(0, 3)).toEqual([sentAlex, withAlex, spent.at(-1)]);
-    expect(list).not.toContain(after);
-    expect(candidates(db, payback).every((c) => c.tx.date <= "2026-01-05")).toBe(true);
-    expect(ids(db, payback).length).toBe(30);
-    // The oldest month is beyond the cut, but searching looks through everything.
-    expect(list).not.toContain(spent[0]);
-    expect(ids(db, payback, "shop a")).toContain(spent[0]);
-    editTransaction(db, payback, { treatment: "payback", paybackLinks: [{ expenseTxId: spent[0]!, amountCents: 1 }] });
-    expect(ids(db, payback)[0]).toBe(spent[0]);
-    expect(ids(db, payback)).toHaveLength(30);
+    expect(list.slice(0, 3)).toEqual([later, after, spent.at(-1)]);
+    const all = candidates(db, payback, "", { earlier: 100 }).rows.map((c) => c.tx.id);
+    expect(all).toHaveLength(spent.length + 4);
+    expect(all).toEqual(expect.arrayContaining([withAlex, sentAlex]));
+    expect(row(db, after).status).toBe("unreviewed");
   });
 
-  it("lists later expenses last, oldest first, and includes unreviewed ones", () => {
+  it("offers the nearest on each side, more when asked, all that is linked, and searches everything", () => {
     const db = getDb();
-    const [before, later, after, payback] = arrive(db, [
-      { ...shop("A"), date: "2026-01-01" }, { ...shop("C"), date: "2026-01-20" }, { ...shop("B"), date: "2026-01-06" },
-      { ...person("ALEX TAN", "in"), date: "2026-01-05" },
-    ]) as [number, number, number, number];
-    expect(row(db, before).status).toBe("unreviewed");
-    expect(ids(db, payback)).toEqual([before, after, later]);
+    const many = (name: string, from: string, perDay = 1) => arrive(db, Array.from({ length: 120 }, (_, i) =>
+      ({ ...shop(name), date: new Date(Date.parse(from) + Math.floor(i / perDay) * 86_400_000).toISOString().slice(0, 10) })));
+    const early = many("EARLY SHOP", "2025-01-01"), late = many("LATE SHOP", "2026-01-06");
+    const [payback] = arrive(db, [{ ...person("ALEX TAN", "in"), date: "2026-01-05" }]) as [number];
+    const offer = (sizes?: { later?: number; earlier?: number }) => {
+      const { rows, ...more } = candidates(db, payback, "", sizes);
+      return { ids: rows.map((c) => c.tx.id), ...more };
+    };
+    expect(offer()).toEqual({ ids: [...late.slice(0, 30).reverse(), ...early.slice(90).reverse()], moreLater: true, moreEarlier: true });
+    expect(offer({ later: 60, earlier: 120 })).toEqual({ ids: [...late.slice(0, 60).reverse(), ...[...early].reverse()], moreLater: true, moreEarlier: false });
+    expect(offer({ later: 500 }).moreLater).toBe(false);
+    // Never less than the 10 days after the payback.
+    expect(offer({ later: 1 }).ids.slice(0, 10)).toEqual(late.slice(0, 10).reverse());
+    many("BUSY SHOP", "2026-01-06", 12);
+    expect(offer().ids.length).toBe(120 + 10 + 30);
+    expect(ids(db, payback, "early")).toHaveLength(120);
+    editTransaction(db, payback, { treatment: "payback", paybackLinks: [{ expenseTxId: early[0]!, amountCents: 1 }] });
+    expect(offer().ids.at(-1)).toBe(early[0]);
   });
 
   it("leaves out fees and cash withdrawals until searched for", () => {

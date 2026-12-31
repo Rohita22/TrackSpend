@@ -420,6 +420,14 @@ export interface UndoImpact {
   manualWork: { txId: number | null; label: string; what: string }[];
 }
 
+/** Expenses a payback can be linked to, newest first. */
+export interface PaybackCandidates {
+  rows: { tx: Transaction; availableCents: Cents }[];
+  /** More of them after the newest row, or before the oldest one. */
+  moreLater: boolean;
+  moreEarlier: boolean;
+}
+
 export interface TransferSuggestion {
   outTx: Transaction;
   inTx: Transaction;

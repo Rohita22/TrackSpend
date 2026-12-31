@@ -85,6 +85,9 @@ export const toReviewQuery = z.object({
   ids: z.string("Say which uploads to count.").max(1000).regex(/^\d+(,\d+)*$/, "Say which uploads to count.")
     .transform((ids) => ids.split(",").map(Number)),
 });
+export const candidatesQuery = z.object({
+  q: z.string().optional(), later: int.min(0).max(100_000).optional(), earlier: int.min(0).max(100_000).optional(),
+});
 export const reviewQuery = z.object({ importId: int.optional() });
 
 export const categoryNew = z.object({ name, kind: z.enum(["spending", "income"]), color: z.string().trim().min(1).max(32) });

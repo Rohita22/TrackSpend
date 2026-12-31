@@ -1,11 +1,11 @@
 "use client";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { AmountField, Button, CategoryIcon, Icon, IconButton, SearchField } from "@/components/ui";
 import { api } from "@/lib/client/api";
 import { dateLabel, money } from "@/lib/client/format";
-import { usePaybackCandidates } from "@/lib/client/queries";
 import { useLoad } from "@/lib/client/useLoad";
 import type { Account, Category, Transaction } from "@/shared/types";
+import { MoreRow, PaidLine, startsBefore, usePaybackList } from "./PaidLine";
 import { Loading, Problem, useSave } from "./parts";
 
 /** `expense` is kept when picked from the search, so its name shows at once. */
@@ -19,7 +19,7 @@ export function PaybackEditor({ tx, categories, accounts, currency, onSaved }: {
   const [links, setLinks] = useState<Link[]>(() => own.map((l) => ({ expenseTxId: l.expenseTxId, amountCents: l.amountCents })));
   const [q, setQ] = useState("");
   const [dirty, setDirty] = useState(tx.treatment !== "payback");
-  const found = usePaybackCandidates(tx.id, q);
+  const found = usePaybackList(tx, q);
   // Names of the linked expenses stay while the search shows other ones.
   const linked = useLoad(links.length ? `linked ${links.map((l) => l.expenseTxId).join()}` : null,
     (signal) => Promise.all(links.map((l) => api.getTransaction(l.expenseTxId, signal))));
@@ -39,7 +39,7 @@ export function PaybackEditor({ tx, categories, accounts, currency, onSaved }: {
   };
   const colour = (row: Transaction) => categories.find((c) => c.id === row.categoryId) ?? null;
   // Money in one currency never pays back an expense in another.
-  const open = found.data?.filter((c) => !links.some((l) => l.expenseTxId === c.tx.id)
+  const open = found.rows?.filter((c) => !links.some((l) => l.expenseTxId === c.tx.id)
     && accounts.find((a) => a.id === c.tx.accountId)?.currency === currency) ?? [];
 
   return (
@@ -67,10 +67,13 @@ export function PaybackEditor({ tx, categories, accounts, currency, onSaved }: {
       {left > 0 && (
         <>
           <SearchField label="Search expenses" value={q} onChange={setQ} />
-          {found.error ? <Problem text={found.error} /> : !found.data ? <Loading rows={3} /> : (
-            <ul className="max-h-56 overflow-y-auto">
-              {open.map(({ tx: row, availableCents }) => (
-                <li key={row.id} className="border-t border-hairline first:border-t-0">
+          {found.error ? <Problem text={found.error} /> : !found.rows ? <Loading rows={3} /> : (
+            <ul ref={found.list} className="relative max-h-72 overflow-y-auto [overflow-anchor:none]">
+              {found.showLater && <MoreRow onClick={found.showLater}>Show later</MoreRow>}
+              {open.map(({ tx: row, availableCents }, i) => (
+                <Fragment key={row.id}>
+                {startsBefore(open, i, tx.date) && <PaidLine date={tx.date} />}
+                <li className="border-t border-hairline first:border-t-0">
                   <button type="button" className="flex w-full items-center gap-2.5 rounded-sm py-1.5 text-left hover:bg-hover"
                     onClick={() => change([...links, { expenseTxId: row.id, amountCents: Math.min(left, availableCents), expense: row }])}>
                     <CategoryIcon category={colour(row)} treatment={row.treatment} size={24} />
@@ -78,7 +81,9 @@ export function PaybackEditor({ tx, categories, accounts, currency, onSaved }: {
                     <span>{money(availableCents, currency)}</span>
                   </button>
                 </li>
+                </Fragment>
               ))}
+              {found.showEarlier && <MoreRow onClick={found.showEarlier}>Show earlier</MoreRow>}
               {!open.length && <li className="py-2 text-muted">No expense matches.</li>}
             </ul>
           )}

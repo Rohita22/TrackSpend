@@ -174,7 +174,7 @@ describe("transactions", () => {
     const [abroad, home] = [add(usd), add(a)];
     expect(() => editTransaction(db, back, { paybackLinks: [{ expenseTxId: abroad, amountCents: 100 }] })).toThrow(/same currency/);
     expect(row(db, back).paybacks).toHaveLength(2);
-    const offered = candidates(db, back, "bookshop").map((c) => c.tx.id);
+    const offered = candidates(db, back, "bookshop").rows.map((c) => c.tx.id);
     expect(offered).toEqual([home]);
     editTransaction(db, back, { paybackLinks: [{ expenseTxId: home, amountCents: 100 }] });
     editTransaction(db, home, { accountId: usd });
