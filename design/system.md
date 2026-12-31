@@ -36,7 +36,7 @@ Category colours come from `categoryColor(category.color)`, never from a class.
 
 **Space.** Steps of 4px. Inside a row 10 to 14px, between rows 0 (rows have 7px above and below), heading to content 12px, between sections 44px, between two columns 64px (36px below 1280).
 **Corners.** `rounded-md` controls, `rounded-lg` open lists, `rounded-xl` dialogs. **Shadow.** Only on things that float: `shadow-pop`, `shadow-dialog`.
-**Motion.** 0.12 to 0.26s, on opening and on moving between cards: `motion-safe:animate-card-next`, `-card-back`. Nothing moves with reduced motion.
+**Motion.** 0.12 to 0.26s, on opening and on moving between cards: `motion-safe:animate-card-next`, `-card-back`. Hover: colours change in 0.15s, a row's icon grows a little, a press gives a little. In charts the mark under the pointer stays and the others step back; bars grow and lines draw once when they appear. Nothing moves with reduced motion.
 **Widths.** Phone below `md` (768), middle, wide from `xl` (1280). Check 400, 1024 and 1440.
 
 ## 2. Components
@@ -163,14 +163,14 @@ Footer: "Undo last card" with U, `primary` "See October".
 
 ## 6. Charts
 
-Recharts for lines and bars, own SVG for the calendar and money flow. Spread the objects from `theme.ts`; set no colours or sizes in a chart. No animation. Tooltip always `TooltipCard` with exact amounts; axes use `wholeAmount`. Every mark opens its transactions and can be reached with the keyboard. Each chart has an `aria-label`. At most two colours, except where colours are categories, tickers or payment types.
+Recharts for lines and bars, own SVG for the calendar and money flow. Spread the objects from `theme.ts`; set no colours or sizes in a chart. Movement only through the classes in `globals.css` (`fade-bars`, `fade-parts`, `lift-days`, `grow-up`, `draw`), never Recharts' own. Tooltip always `TooltipCard` with exact amounts; axes use `wholeAmount`. Every mark opens its transactions and can be reached with the keyboard. Each chart has an `aria-label`. At most two colours, except where colours are categories, tickers or payment types.
 
 | Chart | Form | Styles |
 |---|---|---|
 | Running total | Area for this month, dotted line for the month before, legend above | `area`, `compareLine`, `dayTicks`, `HEIGHT.wide`; phone `HEIGHT.phone` |
 | Months | Bars, the newest coloured, the rest grey; amounts on top, below 600px only on the newest. A month without a statement has "*" and a note | `bar`, `monthBar`, `barLabel`, `HEIGHT.normal` |
 | In and out | Two bars per month: in on the left, out (spent and invested) on the right. Legend with arrows | `pairedBar`, `chart.moneyIn`, `chart.moneyOut` |
-| Money flow | Income, total, categories, Investment, "Kept in the bank" or "Taken from balance". On the phone labels above and beside the ends | `flow`, `chart.kept`, `HEIGHT.flow` |
+| Money flow | Income, total, categories, Investment, "Kept in the bank" or "Taken from balance". Every end shows its name and value; on the phone the value goes under the name | `flow`, `chart.kept`, `HEIGHT.flow` |
 | Every day | One month as a calendar: day, amount, icon of the largest category. Below it one square per day for all months | `calendar`, `heatLevel`, `heatColor` |
 | Merchants | Rows like the category rows, with the number of times | category colour |
 | Accounts, payment types | One divided bar with a list below: colour, name, amount, share | `seriesColor`, `paymentColor` |

@@ -51,8 +51,9 @@ describe("upload session", () => {
     expect(u.canSaveAll(s)).toBe(true);
     s = u.uploadReducer(s, { type: "preview", id: "f3", preview: preview(2) });
     expect(s.files[2]!.overrideReason).toBeNull();
-    s = u.uploadReducer(u.uploadReducer(s, { type: "saved", id: "f1" }), { type: "saved", id: "f3" });
-    expect([u.uploadStep(s), u.savedImportIds(s)]).toEqual(["saved", [1, 2]]);
+    s = u.uploadReducer(u.uploadReducer(s, { type: "saved", id: "f1", unreviewed: 0 }), { type: "saved", id: "f3", unreviewed: 0 });
+    expect([u.uploadStep(s), u.savedImportIds(s), u.bringsCards(s)]).toEqual(["saved", [1, 2], false]);
+    expect(u.bringsCards(u.uploadReducer(s, { type: "saved", id: "f3", unreviewed: 2 }))).toBe(true);
   });
 
   it("lists the same draft once", () => {

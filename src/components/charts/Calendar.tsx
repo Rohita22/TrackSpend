@@ -32,7 +32,7 @@ export function Calendar({ month, days, onOpen }: {
   const dates = Array.from({ length: daysInMonth(month) }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`);
   const amounts = dates.map((d) => days[d]?.cents ?? 0);
   return (
-    <div data-marks role="group" aria-label={`Daily spending, ${month}`}>
+    <div data-marks className="lift-days" role="group" aria-label={`Daily spending, ${month}`}>
       <div className="grid grid-cols-7 text-center text-caption text-muted" style={{ columnGap: phone ? calendar.gapPhone : calendar.gap }}>
         {WEEKDAYS.map((d) => <span key={d}>{d}</span>)}
       </div>
@@ -77,7 +77,7 @@ export function DayStrip({ from, to, cents, onOpen }: {
   return (
     <div ref={box} className="overflow-x-auto">
       {step > 0 && (
-        <svg width={weeks * step} height={7 * step} data-marks role="group" aria-label={`Daily spending from ${formatDate(from)} to ${formatDate(to)}`}>
+        <svg width={weeks * step} height={7 * step} data-marks className="lift-days overflow-visible" role="group" aria-label={`Daily spending from ${formatDate(from)} to ${formatDate(to)}`}>
           {dates.map((date, i) => {
             const value = cents[date] ?? 0;
             const size = step - 2;

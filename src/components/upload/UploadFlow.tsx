@@ -7,7 +7,7 @@ import { api } from "@/lib/client/api";
 import { dateLabel, monthLabel, plural } from "@/lib/client/format";
 import type { UploadController } from "@/lib/client/uploadController";
 import {
-  canSaveAll, describeStatement, drafts, draftsToCount, failedChecks, oldestFirst, savedImportIds, uploadStep,
+  bringsCards, canSaveAll, describeStatement, drafts, draftsToCount, failedChecks, oldestFirst, savedImportIds, uploadStep,
   type UploadFile, type UploadState,
 } from "@/lib/client/uploadSession";
 import { useLoad } from "@/lib/client/useLoad";
@@ -22,7 +22,7 @@ export function UploadFlow({ state, controller, dragging, onClose, onSaved }: {
   controller: UploadController;
   dragging: boolean;
   onClose: () => void;
-  onSaved: (importIds: number[]) => void;
+  onSaved: (importIds: number[], cards: boolean) => void;
 }) {
   const step = uploadStep(state);
   const picker = useRef<HTMLInputElement>(null);
@@ -31,9 +31,9 @@ export function UploadFlow({ state, controller, dragging, onClose, onSaved }: {
 
   useEffect(() => {
     if (step !== "saved") return;
-    const ids = savedImportIds(controller.getState());
+    const saved = controller.getState();
     controller.reset();
-    onSaved(ids);
+    onSaved(savedImportIds(saved), bringsCards(saved));
   }, [step, controller, onSaved]);
 
   const ready = canSaveAll(state);

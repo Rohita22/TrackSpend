@@ -28,7 +28,7 @@ export function Categories({ data, categories, onOpen, onInvested }: {
         <CategoryIcon category={category} />
         <span className="leading-tight wrap-break-word">{category?.name ?? "Not reviewed yet"}</span>
         <span aria-hidden className="h-1">
-          <i className="block h-1 rounded-full" style={{ width: `${Math.max(2, (100 * cents) / max)}%`, background: category ? categoryColor(category.color) : "var(--ghost)" }} />
+          <i className="grow-right block h-1 rounded-full" style={{ width: `${Math.max(2, (100 * cents) / max)}%`, background: category ? categoryColor(category.color) : "var(--ghost)" }} />
         </span>
         <span className="text-right font-medium">{amount(cents)}</span>
       </button>

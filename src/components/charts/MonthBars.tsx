@@ -76,7 +76,7 @@ export function MonthBars({ data, series, label, percent, valueLabels }: {
                 <g {...mark(index, `${d.tip.title}, ${s.name}: ${percent ? `${value}%` : wholeAmount(value)}`, () => s.open(index))}
                   {...tip.bind(d.tip)}>
                   <rect x={x - 3} y={hitY} width={width + 6} height={hitH} fill="transparent" />
-                  <path fill={s.color(index)}
+                  <path className="grow-up" fill={s.color(index)}
                     d={`M${x},${y + h}v${r - h}q0,${-r} ${r},${-r}h${width - 2 * r}q${r},0 ${r},${r}v${h - r}z`} />
                   {valueLabels && value > 0 && (!narrow || index === data.length - 1) && (
                     <text x={x + width / 2} y={y - 6} textAnchor="middle" fill={barLabel.fill} fontSize={barLabel.fontSize} fontWeight={barLabel.fontWeight}>
@@ -93,7 +93,7 @@ export function MonthBars({ data, series, label, percent, valueLabels }: {
   ), [data, series, percent, valueLabels, narrow]);
 
   return (
-    <div data-marks role="group" aria-label={label}>
+    <div data-marks className="fade-bars" role="group" aria-label={label}>
       {drawing}
       {tip.node}
     </div>

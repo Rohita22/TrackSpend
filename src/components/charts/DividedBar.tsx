@@ -23,7 +23,7 @@ export function DividedBar({ items, label }: { items: Share[]; label: string }) 
   });
   return (
     <div role="group" aria-label={label}>
-      <div data-marks className="flex h-3.5 gap-0.5 overflow-hidden rounded-xs">
+      <div data-marks className="fade-parts flex h-3.5 gap-0.5 overflow-hidden rounded-xs">
         {items.filter((i) => i.cents > 0).map((i, n) => (
           <span key={i.key} {...mark(n, `${i.label}: ${amount(i.cents)}`, i.open)} {...tip.bind(about(i))}
             style={{ flexGrow: i.cents, background: i.color }} />

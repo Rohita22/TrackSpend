@@ -46,7 +46,7 @@ export const dottedLine = { ...line, dot: { r: 3.5, fill: "var(--accent)", strok
 export const bar = { ...still, radius: [3, 3, 0, 0] as [number, number, number, number], maxBarSize: 22 } as const;
 export const pairedBar = { ...bar, radius: [2, 2, 0, 0] as [number, number, number, number], maxBarSize: 9 } as const;
 export const barLabel = { position: "top", fill: "var(--ink)", fontSize: 12.5, fontWeight: 500 } as const;
-export const flow = { nodeWidth: 8, nodeRadius: 2, nodeGap: 18, linkOpacity: 0.26, linkHoverOpacity: 0.45 } as const;
+export const flow = { nodeWidth: 8, nodeRadius: 2, nodeGap: 18, linkOpacity: 0.26, linkHoverOpacity: 0.45, linkFadedOpacity: 0.1 } as const;
 export const calendar = { gap: 6, gapPhone: 3, cellHeight: 64, cellHeightPhone: 52, radius: 6 } as const;
 
 /** Colour of a month bar: the newest is coloured, the rest stay grey. */

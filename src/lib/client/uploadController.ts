@@ -62,8 +62,8 @@ export function createUploadController(api: Api = defaultApi) {
           dispatch({ type: "saving", id: file.id });
           try {
             const reason = file.overrideReason?.trim();
-            await api.saveImport(file.importId!, reason ? { override: true, reason } : {});
-            dispatch({ type: "saved", id: file.id });
+            const { unreviewed } = await api.saveImport(file.importId!, reason ? { override: true, reason } : {});
+            dispatch({ type: "saved", id: file.id, unreviewed });
           } catch (error) {
             // Show the checks as the server sees them now.
             await check(file.id, () => api.getImport(file.importId!));

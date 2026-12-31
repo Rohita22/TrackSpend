@@ -21,7 +21,8 @@ export function FlowDialog({ flow, setFlow, upload, controller, dragging }: {
   if (flow.step === "upload") {
     return (
       <UploadFlow state={upload} controller={controller} dragging={dragging} onClose={close}
-        onSaved={(uploaded) => setFlow({ step: "review", uploaded })} />
+        // A file with nothing to answer, such as a Tiger statement, does not bring back older cards.
+        onSaved={(ids, cards) => setFlow(cards ? { step: "review", uploaded: ids } : { step: "summary", importIds: ids })} />
     );
   }
   return flow.step === "review"

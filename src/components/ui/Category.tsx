@@ -52,7 +52,7 @@ export function CategoryIcon({ category, treatment, size = 28, className }: Cate
   const color = category ? categoryColor(category.color) : "var(--unreviewed)";
   const drawing = category ? CATEGORY_DRAWINGS[category.id] : moved ? SWAP : QUESTION;
   return (
-    <span aria-hidden className={cx("inline-grid flex-none place-items-center", SQUARE[size], className)}
+    <span aria-hidden data-icon className={cx("inline-grid flex-none place-items-center", SQUARE[size], className)}
       style={{ color, background: `color-mix(in srgb, ${color} var(--tint), var(--surface))` }}>
       {drawing ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">{drawing}</svg>
         : <b className={cx("leading-none", size === 46 ? "text-[1.125rem]" : size === 28 ? "text-[0.75rem]" : "text-[0.65625rem]")}>{categoryInitials(category!.name)}</b>}

@@ -19,6 +19,8 @@ export interface UploadFile {
   message: string | null;
   /** Null until "Save anyway"; then the reason, which may not be empty. */
   overrideReason: string | null;
+  /** Transactions this file left waiting for an answer when it was saved. */
+  unreviewed: number;
 }
 
 export interface UploadState {
@@ -38,7 +40,7 @@ export type UploadAction =
   | { type: "problem"; id: string; message: string }
   | { type: "override"; id: string; reason: string | null }
   | { type: "saving"; id: string }
-  | { type: "saved"; id: string }
+  | { type: "saved"; id: string; unreviewed: number }
   | { type: "removed"; id: string }
   | { type: "leftovers"; imports: ImportRecord[] }
   | { type: "resume"; importIds: number[] }
@@ -47,7 +49,7 @@ export type UploadAction =
 
 const file = (id: string, fileName: string, patch: Partial<UploadFile> = {}): UploadFile => ({
   id, fileName, status: "reading", importId: null, type: null, preview: null, code: null, message: null,
-  overrideReason: null, ...patch,
+  overrideReason: null, unreviewed: 0, ...patch,
 });
 
 export function uploadReducer(s: UploadState, a: UploadAction): UploadState {
@@ -96,7 +98,7 @@ export function uploadReducer(s: UploadState, a: UploadAction): UploadState {
     case "saving":
       return change(a.id, { status: "saving", message: null });
     case "saved":
-      return change(a.id, { status: "saved" });
+      return change(a.id, { status: "saved", unreviewed: a.unreviewed });
     case "removed":
       return { ...s, files: s.files.filter((f) => f.id !== a.id) };
     case "leftovers": {
@@ -147,6 +149,9 @@ export function draftsToCount(s: UploadState): number[] | null {
 
 export const savedImportIds = (s: UploadState) =>
   s.files.flatMap((f) => (f.status === "saved" && f.importId !== null ? [f.importId] : []));
+
+/** Whether the saved files brought anything to answer. Cards from earlier uploads do not count. */
+export const bringsCards = (s: UploadState) => s.files.some((f) => f.status === "saved" && f.unreviewed > 0);
 
 /** "drop": nothing chosen. "files": reading, checking or saving. "saved": on to the review cards. */
 export function uploadStep(s: UploadState): "drop" | "files" | "saved" {

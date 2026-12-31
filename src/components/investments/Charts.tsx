@@ -114,7 +114,7 @@ function Split({ data, color, onOpen }: Props) {
   const label = (t: (typeof rows)[number]) => `${t.ticker}, ${money(t.investedCents, "USD")}, ${t.percent.toFixed(1)}%`;
   return (
     <Frame label="Split by ticker, by amount invested in USD" unit="USD">
-      <div aria-hidden className="mt-3 flex h-4 gap-0.5 overflow-hidden rounded-sm">
+      <div aria-hidden className="fade-parts mt-3 flex h-4 gap-0.5 overflow-hidden rounded-sm">
         {rows.map((t) => (
           <div key={t.ticker} title={label(t)} onClick={() => open(t.ticker)} className="min-w-0.5 cursor-pointer"
             style={{ flexGrow: t.investedCents, flexBasis: 0, background: color(t.ticker) }} />
